@@ -1,0 +1,57 @@
+@model List<Eleitor>
+@{
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+<div class="top-bar">
+    <div>
+        <h1>Eleitores</h1>
+        <p class="subtitle">Gerenciamento de eleitores cadastrados</p>
+    </div>
+    <a href="/Eleitor/Create" class="btn btn-gold">+ Novo Eleitor</a>
+</div>
+
+<div class="card">
+    @if (Model.Count == 0)
+    {
+        <p style="color: var(--gray); text-align: center; padding: 2rem;">
+            Nenhum eleitor cadastrado ainda.
+        </p>
+    }
+    else
+    {
+        <table>
+            <thead>
+                <tr>
+                    <th>Nome</th>
+                    <th>CPF</th>
+                    <th>Status</th>
+                    <th></th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var e in Model)
+                {
+                    <tr>
+                        <td style="font-weight: 500;">@e.Nome</td>
+                        <td style="color: var(--gray); font-family: monospace;">@e.CPF</td>
+                        <td>
+                            @if (e.JaVotou)
+                            {
+                                <span class="badge badge-votou">✓ Votou</span>
+                            }
+                            else
+                            {
+                                <span class="badge badge-pendente">Pendente</span>
+                            }
+                        </td>
+                        <td>
+                            <a href="/Eleitor/Delete/@e.Id" class="btn btn-danger"
+                               onclick="return confirm('Remover @e.Nome?')">Remover</a>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    }
+</div>

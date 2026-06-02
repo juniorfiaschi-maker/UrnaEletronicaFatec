@@ -1,0 +1,69 @@
+@model List<Candidato>
+@{
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+<div class="top-bar">
+    <div>
+        <h1>Candidatos</h1>
+        <p class="subtitle">Gerenciamento de candidatos cadastrados</p>
+    </div>
+    <a href="/Candidato/Create" class="btn btn-gold">+ Novo Candidato</a>
+</div>
+
+<div class="card">
+    @if (Model.Count == 0)
+    {
+        <p style="color: var(--gray); text-align: center; padding: 2rem;">
+            Nenhum candidato cadastrado ainda.
+        </p>
+    }
+    else
+    {
+        <table>
+            <thead>
+                <tr>
+                    <th>Número</th>
+                    <th>Nome</th>
+                    <th>Partido</th>
+                    <th>Cargo</th>
+                    <th>Votos</th>
+                    <th></th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var c in Model)
+                {
+                    <tr>
+                        <td style="font-family: 'Bebas Neue', sans-serif; font-size: 1.2rem; color: var(--gold);">
+                            @c.Numero
+                        </td>
+                        <td style="font-weight: 500;">@c.Nome</td>
+                        <td style="color: var(--gray);">@c.Partido</td>
+                        <td>
+                            @if (c.Cargo.ToString() == "VEREADOR")
+                            {
+                                <span class="badge badge-vereador">VEREADOR</span>
+                            }
+                            else if (c.Cargo.ToString() == "PREFEITO")
+                            {
+                                <span class="badge badge-prefeito">PREFEITO</span>
+                            }
+                            else
+                            {
+                                <span class="badge badge-governador">GOVERNADOR</span>
+                            }
+                        </td>
+                        <td style="font-weight: 600;">@c.NumeroVotos</td>
+                        <td>
+                            <div class="actions">
+                                <a href="/Candidato/Delete/@c.Id" class="btn btn-danger"
+                                   onclick="return confirm('Remover @c.Nome?')">Remover</a>
+                            </div>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    }
+</div>

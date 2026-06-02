@@ -1,0 +1,41 @@
+@model Candidato
+@{
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+<div class="top-bar">
+    <div>
+        <h1>Novo Candidato</h1>
+        <p class="subtitle">Preencha os dados para cadastrar</p>
+    </div>
+    <a href="/Candidato" class="btn btn-outline">← Voltar</a>
+</div>
+
+<div class="card" style="max-width: 520px;">
+    <form method="post">
+        <div class="form-group">
+            <label>Nome do Candidato</label>
+            <input type="text" name="Nome" placeholder="Ex: João Silva" required />
+        </div>
+        <div class="form-group">
+            <label>Número</label>
+            <input type="number" name="Numero" placeholder="Ex: 10" required />
+        </div>
+        <div class="form-group">
+            <label>Partido</label>
+            <input type="text" name="Partido" placeholder="Ex: Partido Exemplo" required />
+        </div>
+        <div class="form-group">
+            <label>Cargo</label>
+            <select name="Cargo">
+                <option value="0">Vereador</option>
+                <option value="1">Prefeito</option>
+                <option value="2">Governador</option>
+            </select>
+        </div>
+        <div style="display: flex; gap: 0.75rem; margin-top: 1.5rem;">
+            <button type="submit" class="btn btn-gold">Cadastrar Candidato</button>
+            <a href="/Candidato" class="btn btn-outline">Cancelar</a>
+        </div>
+    </form>
+</div>

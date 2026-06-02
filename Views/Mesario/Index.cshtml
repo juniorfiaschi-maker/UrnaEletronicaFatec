@@ -1,0 +1,46 @@
+@model List<Mesario>
+@{
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+<div class="top-bar">
+    <div>
+        <h1>Mesários</h1>
+        <p class="subtitle">Usuários com acesso ao sistema</p>
+    </div>
+    <a href="/Mesario/Create" class="btn btn-gold">+ Novo Mesário</a>
+</div>
+
+<div class="card">
+    @if (!Model.Any())
+    {
+        <p style="color:var(--gray);text-align:center;padding:2rem;">
+            Nenhum mesário cadastrado.
+        </p>
+    }
+    else
+    {
+        <table>
+            <thead>
+                <tr>
+                    <th>Nome</th>
+                    <th>Usuário</th>
+                    <th></th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var m in Model)
+                {
+                    <tr>
+                        <td style="font-weight:500;">@m.Nome</td>
+                        <td style="color:var(--gray);font-family:monospace;">@m.Usuario</td>
+                        <td>
+                            <a href="/Mesario/Delete/@m.Id" class="btn btn-danger"
+                               onclick="return confirm('Remover @m.Nome?')">Remover</a>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    }
+</div>

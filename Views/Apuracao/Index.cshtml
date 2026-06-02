@@ -1,0 +1,100 @@
+@model List<Candidato>
+@{
+    Layout = "~/Views/Shared/_Layout.cshtml";
+    var governadores  = Model.Where(c => c.Cargo == Cargo.GOVERNADOR).ToList();
+    var prefeitos     = Model.Where(c => c.Cargo == Cargo.PREFEITO).ToList();
+    var vereadores    = Model.Where(c => c.Cargo == Cargo.VEREADOR).ToList();
+    int totalVotos    = Model.Sum(c => c.NumeroVotos);
+    var votosEspeciais = ViewBag.VotosEspeciais as List<VotoEspecial> ?? new List<VotoEspecial>();
+}
+
+<div class="top-bar">
+    <div>
+        <h1>Apuração</h1>
+        <p class="subtitle">Resultado parcial da votação</p>
+    </div>
+    <div style="display:flex;gap:0.75rem;align-items:center;">
+        <div style="text-align:right;">
+            <div style="font-family:'Bebas Neue',sans-serif;font-size:2rem;color:var(--gold);">@totalVotos</div>
+            <div style="color:var(--gray);font-size:0.75rem;letter-spacing:1px;text-transform:uppercase;">votos computados</div>
+        </div>
+        <a href="/Apuracao/Reiniciar" class="btn btn-danger"
+           onclick="return confirm('Tem certeza? Todos os votos serão zerados.')">
+            Reiniciar Votação
+        </a>
+    </div>
+</div>
+
+@if (ViewBag.Mensagem != null)
+{
+    <div class="alert alert-success">✓ @ViewBag.Mensagem</div>
+}
+
+@foreach (var (cargo, lista, badgeClass) in new[] {
+    ("GOVERNADOR", governadores, "badge-governador"),
+    ("PREFEITO",   prefeitos,    "badge-prefeito"),
+    ("VEREADOR",   vereadores,   "badge-vereador")
+})
+{
+    var cargoEnum = Enum.Parse<Cargo>(cargo);
+    var especial  = votosEspeciais.FirstOrDefault(v => v.Cargo == cargoEnum);
+
+    <div class="card" style="margin-bottom:1.5rem;">
+        <div class="card-header">
+            <span class="badge @badgeClass">@cargo</span>
+        </div>
+
+        @if (!lista.Any())
+        {
+            <p style="color:var(--gray);font-size:0.88rem;">Nenhum candidato cadastrado.</p>
+        }
+        else
+        {
+            int maxVotos = lista.Max(c => c.NumeroVotos);
+            @foreach (var c in lista)
+            {
+                double pct = totalVotos > 0 ? (double)c.NumeroVotos / totalVotos * 100 : 0;
+                bool lider = c.NumeroVotos == maxVotos && maxVotos > 0;
+                <div style="margin-bottom:1.25rem;">
+                    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:0.4rem;">
+                        <div>
+                            @if (lider) { <span style="color:var(--gold);margin-right:0.4rem;">★</span> }
+                            <span style="font-weight:600;">@c.Nome</span>
+                            <span style="color:var(--gray);font-size:0.82rem;margin-left:0.5rem;">@c.Partido</span>
+                        </div>
+                        <div style="text-align:right;">
+                            <span style="font-family:'Bebas Neue',sans-serif;font-size:1.3rem;color:@(lider ? "var(--gold)" : "var(--white)");">
+                                @c.NumeroVotos
+                            </span>
+                            <span style="color:var(--gray);font-size:0.78rem;margin-left:0.3rem;">
+                                (@pct.ToString("F1")%)
+                            </span>
+                        </div>
+                    </div>
+                    <div style="height:6px;background:var(--navy);border-radius:3px;overflow:hidden;">
+                        <div style="height:100%;width:@(pct.ToString("F1"))%;background:@(lider ? "var(--gold)" : "var(--navy-light)");border-radius:3px;"></div>
+                    </div>
+                </div>
+            }
+        }
+
+        @* Brancos e Nulos *@
+        @if (especial != null)
+        {
+            <div style="border-top:1px solid var(--navy-light);margin-top:1rem;padding-top:1rem;display:flex;gap:2rem;">
+                <div>
+                    <span style="color:var(--gray);font-size:0.78rem;text-transform:uppercase;letter-spacing:1px;">Brancos</span>
+                    <div style="font-family:'Bebas Neue',sans-serif;font-size:1.3rem;color:var(--gray);">
+                        @especial.Brancos
+                    </div>
+                </div>
+                <div>
+                    <span style="color:var(--gray);font-size:0.78rem;text-transform:uppercase;letter-spacing:1px;">Nulos</span>
+                    <div style="font-family:'Bebas Neue',sans-serif;font-size:1.3rem;color:var(--danger);">
+                        @especial.Nulos
+                    </div>
+                </div>
+            </div>
+        }
+    </div>
+}

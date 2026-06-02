@@ -1,0 +1,1 @@
+public enum Cargo { VEREADOR, PREFEITO, GOVERNADOR }

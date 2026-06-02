@@ -1,0 +1,101 @@
+@model Eleitor
+@{
+    Layout = "~/Views/Shared/_Layout.cshtml";
+    var candidatos = ViewBag.Candidatos as List<Candidato>;
+    var vereadores = candidatos?.Where(c => c.Cargo == Cargo.VEREADOR).ToList();
+    var prefeitos  = candidatos?.Where(c => c.Cargo == Cargo.PREFEITO).ToList();
+    var governadores = candidatos?.Where(c => c.Cargo == Cargo.GOVERNADOR).ToList();
+}
+
+<div class="top-bar">
+    <div>
+        <h1>Cabine de Votação</h1>
+        <p class="subtitle">Eleitor identificado — registre seus votos</p>
+    </div>
+</div>
+
+<div style="background: var(--navy-mid); border: 1px solid var(--gold); border-radius: 8px; padding: 1rem 1.5rem; margin-bottom: 2rem; display: flex; align-items: center; gap: 1rem;">
+    <span style="font-size: 1.4rem;">👤</span>
+    <div>
+        <div style="font-weight: 600; font-size: 1rem;">@Model.Nome</div>
+        <div style="color: var(--gray); font-size: 0.82rem;">CPF: @Model.CPF</div>
+    </div>
+</div>
+
+<form method="post" action="/Votacao/RegistrarVoto">
+    <input type="hidden" name="eleitorId" value="@Model.Id" />
+
+    <div style="display: grid; gap: 1.5rem;">
+
+        @* VEREADOR *@
+        <div class="card">
+            <div class="card-header" style="display: flex; align-items: center; gap: 0.75rem;">
+                <span class="badge badge-vereador">VEREADOR</span>
+                <span style="color: var(--gray); font-size: 0.82rem;">Digite o número ou deixe 0 para voto em branco</span>
+            </div>
+            <div style="display: flex; gap: 1rem; align-items: flex-end; flex-wrap: wrap;">
+                <div class="form-group" style="flex: 0 0 160px; margin-bottom: 0;">
+                    <label>Número do Voto</label>
+                    <input type="number" name="numeroVereador" value="0" min="0"
+                           style="font-size: 1.4rem; font-family: 'Bebas Neue',sans-serif; letter-spacing: 4px; text-align: center;" />
+                </div>
+                <div style="color: var(--gray); font-size: 0.82rem; padding-bottom: 0.65rem;">
+                    @foreach (var c in vereadores ?? new List<Candidato>())
+                    {
+                        <div><span style="color: var(--gold); font-weight: 600;">@c.Numero</span> — @c.Nome (@c.Partido)</div>
+                    }
+                </div>
+            </div>
+        </div>
+
+        @* PREFEITO *@
+        <div class="card">
+            <div class="card-header" style="display: flex; align-items: center; gap: 0.75rem;">
+                <span class="badge badge-prefeito">PREFEITO</span>
+                <span style="color: var(--gray); font-size: 0.82rem;">Digite o número ou deixe 0 para voto em branco</span>
+            </div>
+            <div style="display: flex; gap: 1rem; align-items: flex-end; flex-wrap: wrap;">
+                <div class="form-group" style="flex: 0 0 160px; margin-bottom: 0;">
+                    <label>Número do Voto</label>
+                    <input type="number" name="numeroPrefeito" value="0" min="0"
+                           style="font-size: 1.4rem; font-family: 'Bebas Neue',sans-serif; letter-spacing: 4px; text-align: center;" />
+                </div>
+                <div style="color: var(--gray); font-size: 0.82rem; padding-bottom: 0.65rem;">
+                    @foreach (var c in prefeitos ?? new List<Candidato>())
+                    {
+                        <div><span style="color: var(--gold); font-weight: 600;">@c.Numero</span> — @c.Nome (@c.Partido)</div>
+                    }
+                </div>
+            </div>
+        </div>
+
+        @* GOVERNADOR *@
+        <div class="card">
+            <div class="card-header" style="display: flex; align-items: center; gap: 0.75rem;">
+                <span class="badge badge-governador">GOVERNADOR</span>
+                <span style="color: var(--gray); font-size: 0.82rem;">Digite o número ou deixe 0 para voto em branco</span>
+            </div>
+            <div style="display: flex; gap: 1rem; align-items: flex-end; flex-wrap: wrap;">
+                <div class="form-group" style="flex: 0 0 160px; margin-bottom: 0;">
+                    <label>Número do Voto</label>
+                    <input type="number" name="numeroGovernador" value="0" min="0"
+                           style="font-size: 1.4rem; font-family: 'Bebas Neue',sans-serif; letter-spacing: 4px; text-align: center;" />
+                </div>
+                <div style="color: var(--gray); font-size: 0.82rem; padding-bottom: 0.65rem;">
+                    @foreach (var c in governadores ?? new List<Candidato>())
+                    {
+                        <div><span style="color: var(--gold); font-weight: 600;">@c.Numero</span> — @c.Nome (@c.Partido)</div>
+                    }
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+    <div style="margin-top: 2rem; display: flex; gap: 1rem;">
+        <button type="submit" class="btn btn-gold" style="padding: 0.75rem 2.5rem; font-size: 1rem;">
+            ✓ Confirmar Votos
+        </button>
+        <a href="/Votacao" class="btn btn-outline">Cancelar</a>
+    </div>
+</form>
